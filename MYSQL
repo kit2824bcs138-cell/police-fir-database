@@ -1,0 +1,12 @@
+CREATE DATABASE police_db;
+
+USE police_db;
+
+CREATE TABLE fir (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    complainant_name VARCHAR(100),
+    crime_type VARCHAR(100),
+    location VARCHAR(100),
+    date_of_fir DATE,
+    status VARCHAR(50)
+);
