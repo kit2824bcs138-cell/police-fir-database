@@ -1,0 +1,141 @@
+import java.sql.*;
+import java.util.Scanner;
+
+public class FIRDatabase {
+
+    static final String URL = "jdbc:mysql://localhost:3306/police_db";
+    static final String USER = "root";
+    static final String PASS = "your_password";
+
+    static Connection conn;
+
+    public static void main(String[] args) {
+        try {
+            conn = DriverManager.getConnection(URL, USER, PASS);
+            Scanner sc = new Scanner(System.in);
+
+            int choice;
+            do {
+                System.out.println("\n--- Police FIR Database ---");
+                System.out.println("1. Add FIR");
+                System.out.println("2. View All FIRs");
+                System.out.println("3. Search FIR by ID");
+                System.out.println("4. Update FIR Status");
+                System.out.println("5. Delete FIR");
+                System.out.println("6. Exit");
+                System.out.print("Enter choice: ");
+                choice = sc.nextInt();
+                sc.nextLine();
+
+                switch (choice) {
+                    case 1: addFIR(sc); break;
+                    case 2: viewFIRs(); break;
+                    case 3: searchFIR(sc); break;
+                    case 4: updateFIR(sc); break;
+                    case 5: deleteFIR(sc); break;
+                    case 6: System.out.println("Exiting..."); break;
+                    default: System.out.println("Invalid choice!");
+                }
+
+            } while (choice != 6);
+
+            conn.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void addFIR(Scanner sc) throws SQLException {
+        System.out.print("Enter Complainant Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Crime Type: ");
+        String crime = sc.nextLine();
+        System.out.print("Enter Location: ");
+        String location = sc.nextLine();
+        System.out.print("Enter Date (YYYY-MM-DD): ");
+        String date = sc.nextLine();
+        System.out.print("Enter Status: ");
+        String status = sc.nextLine();
+
+        String query = "INSERT INTO fir (complainant_name, crime_type, location, date_of_fir, status) VALUES (?, ?, ?, ?, ?)";
+        PreparedStatement ps = conn.prepareStatement(query);
+        ps.setString(1, name);
+        ps.setString(2, crime);
+        ps.setString(3, location);
+        ps.setString(4, date);
+        ps.setString(5, status);
+
+        ps.executeUpdate();
+        System.out.println("FIR added successfully!");
+    }
+
+    static void viewFIRs() throws SQLException {
+        Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery("SELECT * FROM fir");
+
+        while (rs.next()) {
+            System.out.println(
+                rs.getInt("id") + " | " +
+                rs.getString("complainant_name") + " | " +
+                rs.getString("crime_type") + " | " +
+                rs.getString("location") + " | " +
+                rs.getDate("date_of_fir") + " | " +
+                rs.getString("status")
+            );
+        }
+    }
+
+    static void searchFIR(Scanner sc) throws SQLException {
+        System.out.print("Enter FIR ID: ");
+        int id = sc.nextInt();
+
+        String query = "SELECT * FROM fir WHERE id=?";
+        PreparedStatement ps = conn.prepareStatement(query);
+        ps.setInt(1, id);
+        ResultSet rs = ps.executeQuery();
+
+        if (rs.next()) {
+            System.out.println("Found: " +
+                rs.getString("complainant_name") + ", " +
+                rs.getString("crime_type"));
+        } else {
+            System.out.println("FIR not found!");
+        }
+    }
+
+    static void updateFIR(Scanner sc) throws SQLException {
+        System.out.print("Enter FIR ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter new Status: ");
+        String status = sc.nextLine();
+
+        String query = "UPDATE fir SET status=? WHERE id=?";
+        PreparedStatement ps = conn.prepareStatement(query);
+        ps.setString(1, status);
+        ps.setInt(2, id);
+
+        int rows = ps.executeUpdate();
+        if (rows > 0)
+            System.out.println("Updated successfully!");
+        else
+            System.out.println("FIR not found!");
+    }
+
+    static void deleteFIR(Scanner sc) throws SQLException {
+        System.out.print("Enter FIR ID: ");
+        int id = sc.nextInt();
+
+        String query = "DELETE FROM fir WHERE id=?";
+        PreparedStatement ps = conn.prepareStatement(query);
+        ps.setInt(1, id);
+
+        int rows = ps.executeUpdate();
+        if (rows > 0)
+            System.out.println("Deleted successfully!");
+        else
+            System.out.println("FIR not found!");
+    }
+}
